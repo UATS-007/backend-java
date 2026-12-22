@@ -20,6 +20,6 @@ class HealthControllerTest {
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
-                .andExpect(jsonPath("$.status").value("UP"));
+                .andExpect(jsonPath("$.message").value("ok"));
     }
 }

@@ -15,6 +15,6 @@ public class HealthController {
     @ApiResponse(responseCode = "200", description = "Application is running")
     @GetMapping(value = "/health", produces = "application/json")
     public HealthResponse health() {
-        return new HealthResponse("UP");
+        return new HealthResponse("ok");
     }
 }
