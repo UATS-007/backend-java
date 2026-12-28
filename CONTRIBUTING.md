@@ -18,6 +18,7 @@ request. Use the table below to update the [README](README.md) and the
 ## Before opening a pull request
 
 - [ ] Check that the README lists every new prerequisite and links to its installation guide.
+- [ ] Check the [Technologies table](README.md#technologies) against `pom.xml` and `.mvn/wrapper/maven-wrapper.properties`. For Swagger UI, check the resolved `org.webjars:swagger-ui` version in the Maven dependency tree.
 - [ ] Follow the changed setup steps and verify the documented versions and defaults.
 - [ ] Run `clean verify` using the [Maven Wrapper commands](README.md#testing-and-formatting).
 - [ ] If startup changed, run the API and compare the health response with the README.

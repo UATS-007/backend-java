@@ -90,7 +90,7 @@ the project and build, even if the IDE itself runs on another Java version.
 ### Eclipse
 
 1. [Install Eclipse IDE for Java Developers](https://www.eclipse.org/downloads/packages/).
-2. In **Java > Installed JREs**, add the JDK 21 directory and select it for JavaSE-21.
+2. In **Java > Installed JREs**, add the JDK 21 directory. Under **Installed JREs > Execution Environments**, select **JavaSE-21** and associate it with that JDK.
 3. Select **File > Import > Maven > Existing Maven Projects** and choose the repository root.
 4. Select the detected POM and finish the import.
 
@@ -105,5 +105,5 @@ from the README for the same build checks across editors.
 | Java 17 appears or the compiler rejects release 21 | Compare the wrapper's Java version with the IDE project SDK. Set JAVA_HOME to the JDK root and put its bin directory first on PATH. |
 | `javac` is missing | Install the complete JDK and reopen the terminal. |
 | `Permission denied: ./mvnw` | On Linux or macOS, restore the executable bit with `chmod +x mvnw`. |
-| Port 8080 is busy | Set `$env:PORT = '8081'` in PowerShell or `export PORT=8081` in a Unix shell, restart and open [the alternate health URL](http://localhost:8081/health). |
+| Port 8080 is busy | Set `$env:PORT = '8081'` in PowerShell or `export PORT=8081` in a Unix shell and start the API from that same shell. For an IDE launch, set `PORT=8081` in the run configuration instead. Restart the API and check [the alternate health URL](http://localhost:8081/health). |
 | Spotless fails during verification | Run [spotless:apply](../README.md#testing-and-formatting), review the changes and repeat the build. |

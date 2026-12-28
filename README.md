@@ -2,6 +2,17 @@
 
 Spring Boot REST API for UATS-007.
 
+## Technologies
+
+| Technology | Version | Purpose |
+| --- | --- | --- |
+| Java | 21 | Application language and runtime |
+| Spring Boot | 4.0.10 | REST API framework with Spring Web MVC |
+| Maven | 3.10.2 | Build and dependency management |
+| Springdoc OpenAPI | 3.0.3 | Generates the OpenAPI specification |
+| Swagger UI | 5.32.2 | Interactive API documentation and testing |
+| Spotless | 3.11.0 | Java formatting and style checks |
+
 ## Prerequisites
 
 | Required tool | Version | Purpose | Installation |
