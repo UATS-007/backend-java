@@ -1,55 +1,78 @@
-
 # Backend Java
 
-REST API for the UATS-007 project.
+Spring Boot REST API for UATS-007.
 
-## Technologies
+## Prerequisites
 
-- Java 21
-- Spring Boot 4.0.10
-- Maven
-- Swagger/OpenAPI
-- Spotless
+| Required tool | Version | Purpose | Installation |
+| --- | --- | --- | --- |
+| Git | Current stable release recommended | Clone the repository and work with branches | [Git downloads](https://git-scm.com/downloads) |
+| JDK | 21 | Compile, test and run the application | [Eclipse Temurin 21](https://adoptium.net/temurin/releases/?version=21) |
 
-## How to run
+Choose the full JDK for your operating system and processor. The first build
+needs internet access. The Maven Wrapper downloads Maven, and Maven resolves
+the libraries and plugins declared in [pom.xml](pom.xml), including Spring Web
+MVC, springdoc OpenAPI, test dependencies and Spotless.
 
-Make sure JDK 21 is installed.
+You can run the API locally without a system Maven installation, IDE, Docker
+or database. See the [local development guide](docs/local-development.md)
+for Windows, Linux, macOS and IDE setup.
 
-Run the following command from the project directory:
+## Quick start
 
-Windows:
-```bash
+Clone the integration branch, then run the commands from the repository root.
+
+```sh
+git clone --branch development https://github.com/UATS-007/backend-java.git
+cd backend-java
+java -version
+javac -version
+```
+
+Both Java commands should report version 21. Check the Java version used by
+the wrapper, build and test the project, then start the API.
+
+**Windows (PowerShell)**
+
+```powershell
+.\mvnw.cmd --version
+.\mvnw.cmd clean verify
 .\mvnw.cmd spring-boot:run
 ```
 
-Linux/macOS:
-```bash
+**Linux and macOS**
+
+```sh
+./mvnw --version
+./mvnw clean verify
 ./mvnw spring-boot:run
 ```
 
-The server will run on http://localhost:8080.
-
 ## API
 
-- Health check: GET /health
-- Swagger UI: http://localhost:8080/swagger-ui/index.html
-- OpenAPI: http://localhost:8080/v3/api-docs
-
-The health endpoint returns HTTP 200 OK:
+Open [GET /health](http://localhost:8080/health). A running server returns
+HTTP 200 with the following JSON.
 
 ```json
-{
-    "status": "UP"
-}
+{"message":"ok"}
 ```
+
+- [Swagger UI](http://localhost:8080/swagger-ui/index.html)
+- [OpenAPI JSON](http://localhost:8080/v3/api-docs)
+
+The default port is 8080. Set `PORT` to override it. Press Ctrl+C in the
+terminal to stop the server.
 
 ## Testing and formatting
 
-```bash
-.\mvnw.cmd test
-.\mvnw.cmd spotless:apply
-.\mvnw.cmd spotless:check
-.\mvnw.cmd clean verify
-```
+| Task | Windows PowerShell | Linux / macOS |
+| --- | --- | --- |
+| Run tests | `.\mvnw.cmd test` | `./mvnw test` |
+| Check formatting | `.\mvnw.cmd spotless:check` | `./mvnw spotless:check` |
+| Apply formatting | `.\mvnw.cmd spotless:apply` | `./mvnw spotless:apply` |
+| Build, test and check formatting | `.\mvnw.cmd clean verify` | `./mvnw clean verify` |
 
-For Linux/macOS, use `./mvnw` instead of `.\mvnw.cmd`.
+## Contributing
+
+If you change dependencies, tools or local setup, see
+[Maintaining development documentation](CONTRIBUTING.md).
