@@ -11,7 +11,6 @@ import com.uats007.backend.dto.UpdateSettingsRequest;
 import com.uats007.backend.entity.User;
 import com.uats007.backend.repository.UsersRepo;
 import java.util.Optional;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,10 +24,8 @@ public class UserServiceTest {
 
     private static final String EMAIL = "a@gmail.com";
 
-    @Mock
-    private UsersRepo repo;
-    @InjectMocks
-    private UserService userService;
+    @Mock private UsersRepo repo;
+    @InjectMocks private UserService userService;
 
     @Test
     void registerCreatesNewUser() {
@@ -45,7 +42,8 @@ public class UserServiceTest {
     void registerRejectsExistingUser() {
         when(repo.findByEmail(EMAIL)).thenReturn(Optional.of(new User(EMAIL)));
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> userService.register(EMAIL));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> userService.register(EMAIL));
 
         assertEquals(HttpStatus.CONFLICT, e.getStatusCode());
         assertEquals("Already registered. Please log in.", e.getReason());
@@ -65,7 +63,8 @@ public class UserServiceTest {
     void loginRejectsUnknownUser() {
         when(repo.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> userService.login(EMAIL));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> userService.login(EMAIL));
         assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
         assertEquals("You are not registered. Please sign up.", e.getReason());
         verify(repo, never()).save(any());
@@ -84,7 +83,8 @@ public class UserServiceTest {
     void getByEmailThrowsWhenMissing() {
         when(repo.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> userService.getByEmail(EMAIL));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> userService.getByEmail(EMAIL));
 
         assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
     }
@@ -93,12 +93,13 @@ public class UserServiceTest {
     void updateSettingsChangesOnlySentFields() {
         User user = new User(EMAIL);
         when(repo.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(repo.save(any(User.class))).thenAnswer(call -> call.getArgument(0));;
+        when(repo.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
 
         user.setTheme("light");
         user.setLocale("uk-UA");
 
-        UpdateSettingsRequest request = new UpdateSettingsRequest(null, "dark", null, null, null, 2000);
+        UpdateSettingsRequest request =
+                new UpdateSettingsRequest(null, "dark", null, null, null, 2000);
         User result = userService.updateSettings(EMAIL, request);
 
         assertEquals("dark", result.getTheme());

@@ -12,7 +12,6 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.uats007.backend.entity.User;
 import java.io.IOException;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,12 +26,9 @@ public class AuthServiceTest {
     private static final String EMAIL = "a@gmail.com";
     private static final String TOKEN = "good-token";
 
-    @Mock
-    private GoogleIdTokenVerifier verifier;
-    @Mock
-    private UserService userService;
-    @InjectMocks
-    private AuthService authService;
+    @Mock private GoogleIdTokenVerifier verifier;
+    @Mock private UserService userService;
+    @InjectMocks private AuthService authService;
 
     private void googleAccepts(String token, String email, Boolean emailVerified) throws Exception {
         GoogleIdToken.Payload payload = new GoogleIdToken.Payload();
@@ -70,7 +66,8 @@ public class AuthServiceTest {
 
     @Test
     void nullTokenGives400() {
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin(null));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin(null));
 
         assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
         verifyNoInteractions(verifier, userService);
@@ -78,7 +75,8 @@ public class AuthServiceTest {
 
     @Test
     void blankTokenGives400() {
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin("   "));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin("   "));
 
         assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
         verifyNoInteractions(verifier, userService);
@@ -88,7 +86,8 @@ public class AuthServiceTest {
     void forgedTokenGives401() throws Exception {
         when(verifier.verify("forged")).thenReturn(null);
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin("forged"));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin("forged"));
 
         assertEquals(HttpStatus.UNAUTHORIZED, e.getStatusCode());
         verifyNoInteractions(userService);
@@ -98,7 +97,8 @@ public class AuthServiceTest {
     void garbageTokenGives401() throws Exception {
         when(verifier.verify("abc")).thenThrow(new IllegalArgumentException());
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin("abc"));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin("abc"));
 
         assertEquals(HttpStatus.UNAUTHORIZED, e.getStatusCode());
         verifyNoInteractions(userService);
@@ -108,7 +108,8 @@ public class AuthServiceTest {
     void unverifiedEmailGives401() throws Exception {
         googleAccepts(TOKEN, EMAIL, false);
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
 
         assertEquals(HttpStatus.UNAUTHORIZED, e.getStatusCode());
         verifyNoInteractions(userService);
@@ -118,7 +119,8 @@ public class AuthServiceTest {
     void missingEmailVerifiedFlagGives401() throws Exception {
         googleAccepts(TOKEN, EMAIL, null);
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
 
         assertEquals(HttpStatus.UNAUTHORIZED, e.getStatusCode());
         verifyNoInteractions(userService);
@@ -128,10 +130,10 @@ public class AuthServiceTest {
     void googleUnavailableGivesServerError() throws Exception {
         when(verifier.verify(TOKEN)).thenThrow(new IOException("no network"));
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, e.getStatusCode());
         verifyNoInteractions(userService);
     }
-
 }

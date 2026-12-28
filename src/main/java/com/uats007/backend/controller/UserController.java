@@ -18,8 +18,7 @@ public class UserController {
 
     @Operation(
             summary = "Get current user",
-            description = "Returns profile and settings of the user."
-    )
+            description = "Returns profile and settings of the user.")
     @ApiResponse(responseCode = "200", description = "User found")
     @ApiResponse(responseCode = "404", description = "User not found")
     @GetMapping("/me")
@@ -29,13 +28,11 @@ public class UserController {
 
     @Operation(
             summary = "Update settings",
-            description = "Updates only the fields that are sent. Missing fields stay unchanged."
-    )
+            description = "Updates only the fields that are sent. Missing fields stay unchanged.")
     @ApiResponse(responseCode = "200", description = "Settings updated")
     @ApiResponse(responseCode = "404", description = "User not found")
     @PatchMapping("/me")
     public User update(@RequestParam String email, @RequestBody UpdateSettingsRequest request) {
         return userService.updateSettings(email, request);
     }
-
 }

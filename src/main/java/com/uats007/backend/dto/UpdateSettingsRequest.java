@@ -8,5 +8,4 @@ public record UpdateSettingsRequest(
         LocalTime dayStart,
         LocalTime dayEnd,
         Integer rolloverHour,
-        Integer waterGoal
-) {}
+        Integer waterGoal) {}
