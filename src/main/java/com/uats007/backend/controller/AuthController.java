@@ -27,7 +27,7 @@ public class AuthController {
     @ApiResponse(responseCode = "500", description = "Could not verify token with Google")
     @PostMapping("/sign-in")
     public User signIn(@RequestBody Map<String, String> request) {
-        return new User("abc");
+        return authService.userLogin(request.get("idToken"));
     }
 
     @Operation(
