@@ -30,6 +30,10 @@ integration, use the shared Neon development branch and a separate database
 for tests. See [PostgreSQL setup](docs/local-development.md#postgresql-setup).
 GitHub Actions starts a fresh PostgreSQL 18 service for each pull request job.
 
+**Changing the database schema?** Read the [Flyway and Neon guide](docs/database-migrations.md)
+before starting the backend with a pending migration. Spring Boot can apply
+it to everyone’s shared database on startup.
+
 ## Quick start
 
 Clone the integration branch, then run the commands from the repository root.

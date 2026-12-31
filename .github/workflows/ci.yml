@@ -9,6 +9,10 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    env:
+      TEST_DB_URL: jdbc:postgresql://localhost:5432/year_by_year_test
+      TEST_DB_USER: test_user
+      TEST_DB_PASSWORD: test_password
 
     services:
       postgres:
@@ -37,13 +41,7 @@ jobs:
           cache: maven
 
       - name: Verify PostgreSQL connection
-        env:
-          PGPASSWORD: test_password
-        run: psql -h localhost -U test_user -d year_by_year_test -c 'SELECT 1'
+        run: PGPASSWORD="$TEST_DB_PASSWORD" psql -U "$TEST_DB_USER" -d "${TEST_DB_URL#jdbc:}" -c 'SELECT 1'
 
       - name: Build and run tests
-        env:
-          TEST_DB_URL: jdbc:postgresql://localhost:5432/year_by_year_test
-          TEST_DB_USER: test_user
-          TEST_DB_PASSWORD: test_password
         run: ./mvnw -B clean verify

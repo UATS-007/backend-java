@@ -76,12 +76,18 @@ PostgreSQL, request access to the **YearByYear** Neon project. The shared
 `development` branch is for local development. Use `production` only for the
 deployed service, with credentials set in its runtime environment.
 
+If your Git branch contains an unmerged migration, follow the
+[temporary Neon branch workflow](database-migrations.md#test-on-a-temporary-neon-branch)
+before starting the API.
+
 1. In Neon, select **development → Connect → Java**. Choose the direct
    connection (pooling off) and the `year_by_year` database.
-2. Copy [.env.example](../.env.example) to `.env` beside `pom.xml`. Run the
-   application from that directory. Spring reads the file as Java properties.
-   Shell or IDE environment variables override file values.
-3. Set all three application variables below. Keep credentials out of Git.
+2. If you don't already have a `.env`, copy [.env.example](../.env.example)
+   to `.env` beside `pom.xml`. Run the application from that directory.
+   Spring reads the file as Java properties. Shell or IDE environment
+   variables override file values.
+3. Set the three `DB_` variables for the application. Leave the `TEST_DB_`
+   lines commented out until you set up a separate test database.
 
 | Application | Tests | Value |
 | --- | --- | --- |
@@ -105,15 +111,12 @@ the shared development or production endpoint. For example, with Docker:
 docker run --rm -d --name year-by-year-test -p 127.0.0.1:55432:5432 -e POSTGRES_DB=year_by_year_test -e POSTGRES_USER=test_user -e POSTGRES_PASSWORD=test_password postgres:18
 ```
 
-Add the following to your local `.env` for this container:
+In your local `.env`, remove the leading `#` from each of the three `TEST_DB_`
+lines. If those lines are missing, copy the test section from
+[.env.example](../.env.example) first.
 
-```properties
-TEST_DB_URL=jdbc:postgresql://localhost:55432/year_by_year_test
-TEST_DB_USER=test_user
-TEST_DB_PASSWORD=test_password
-```
-
-Once PostgreSQL is ready, run [clean verify](../README.md#testing-and-formatting).
+Check readiness with `docker exec year-by-year-test pg_isready -h localhost -U test_user -d year_by_year_test`.
+Once it reports `accepting connections`, run [clean verify](../README.md#testing-and-formatting).
 Run `docker stop year-by-year-test` to discard the test database.
 
 ## Configure an IDE (optional)
@@ -149,6 +152,8 @@ from the README for the same build checks across editors.
 
 | Symptom | What to check |
 | --- | --- |
+| PostgreSQL rejects the JVM time zone (for example, `Europe/Kiev`) | Maven tests use UTC. For tests launched directly in IntelliJ, add `-Duser.timezone=UTC` to the JUnit run configuration's VM options. |
+| Tests fail with `'url' must start with "jdbc"` | Check that `TEST_DB_URL` is uncommented and starts with `jdbc:postgresql://`. Tests use the [separate test database](#database-tests) even when `DB_URL` is set. |
 | Java 17 appears or the compiler rejects release 21 | Compare the wrapper's Java version with the IDE project SDK. Set JAVA_HOME to the JDK root and put its bin directory first on PATH. |
 | `javac` is missing | Install the complete JDK and reopen the terminal. |
 | `Permission denied: ./mvnw` | On Linux or macOS, restore the executable bit with `chmod +x mvnw`. |
