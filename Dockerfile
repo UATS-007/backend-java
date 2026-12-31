@@ -7,7 +7,8 @@ COPY mvnw pom.xml ./
 RUN chmod +x mvnw && ./mvnw -B -ntp dependency:go-offline
 
 COPY src/ src/
-RUN ./mvnw -B -ntp package
+# CI runs clean verify with PostgreSQL before deployment.
+RUN ./mvnw -B -ntp package -DskipTests
 
 FROM eclipse-temurin:21-jre
 
