@@ -25,9 +25,10 @@ needs internet access. The Maven Wrapper downloads Maven, and Maven resolves
 the libraries and plugins declared in [pom.xml](pom.xml), including Spring Web
 MVC, springdoc OpenAPI, test dependencies and Spotless.
 
-You can run the API locally without a system Maven installation, IDE, Docker
-or database. See the [local development guide](docs/local-development.md)
-for Windows, Linux, macOS and IDE setup.
+The health endpoint alone needs no database. For branches with database
+integration, use the shared Neon development branch and a separate database
+for tests. See [PostgreSQL setup](docs/local-development.md#postgresql-setup).
+GitHub Actions starts a fresh PostgreSQL 18 service for each pull request job.
 
 ## Quick start
 

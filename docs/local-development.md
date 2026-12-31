@@ -69,6 +69,53 @@ selects Maven. The first build downloads the artifacts it needs and caches
 them under `~/.m2` by default. Run the [quick start](../README.md#quick-start)
 to verify the build and start the server.
 
+## PostgreSQL setup
+
+The health-only backend can run without a database. Once the backend uses
+PostgreSQL, request access to the **YearByYear** Neon project. The shared
+`development` branch is for local development. Use `production` only for the
+deployed service, with credentials set in its runtime environment.
+
+1. In Neon, select **development → Connect → Java**. Choose the direct
+   connection (pooling off) and the `year_by_year` database.
+2. Copy [.env.example](../.env.example) to `.env` beside `pom.xml`. Run the
+   application from that directory. Spring reads the file as Java properties.
+   Shell or IDE environment variables override file values.
+3. Set all three application variables below. Keep credentials out of Git.
+
+| Application | Tests | Value |
+| --- | --- | --- |
+| `DB_URL` | `TEST_DB_URL` | JDBC URL, with username and password removed. Retain the Neon TLS options for development. |
+| `DB_USER` | `TEST_DB_USER` | PostgreSQL role for the selected database |
+| `DB_PASSWORD` | `TEST_DB_PASSWORD` | Password for that role |
+
+To verify access, connect a SQL client to the development endpoint with those
+credentials and run `SELECT current_database(), current_user;`. Expect
+`year_by_year` and your selected role. Check the host against the development
+endpoint since the database name is shared across branches.
+
+### Database tests
+
+GitHub Actions supplies the three test variables for a disposable PostgreSQL
+18 service. Local Spring tests that use a database require all three test
+variables (no defaults). Point them at a dedicated test database, never at
+the shared development or production endpoint. For example, with Docker:
+
+```sh
+docker run --rm -d --name year-by-year-test -p 127.0.0.1:55432:5432 -e POSTGRES_DB=year_by_year_test -e POSTGRES_USER=test_user -e POSTGRES_PASSWORD=test_password postgres:18
+```
+
+Add the following to your local `.env` for this container:
+
+```properties
+TEST_DB_URL=jdbc:postgresql://localhost:55432/year_by_year_test
+TEST_DB_USER=test_user
+TEST_DB_PASSWORD=test_password
+```
+
+Once PostgreSQL is ready, run [clean verify](../README.md#testing-and-formatting).
+Run `docker stop year-by-year-test` to discard the test database.
+
 ## Configure an IDE (optional)
 
 Choose one editor. Open the folder containing `pom.xml`. Use JDK 21 for
