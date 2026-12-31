@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UsersRepo extends JpaRepository<User, Long> {
-    Optional<User> findByEmail(String email);
+    Optional<User> findBySub(String sub);
 }

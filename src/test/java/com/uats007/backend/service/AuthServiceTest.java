@@ -12,6 +12,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.uats007.backend.entity.User;
 import java.io.IOException;
+import java.security.GeneralSecurityException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,8 +22,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
-public class AuthServiceTest {
+class AuthServiceTest {
 
+    private static final String SUB = "12345678";
     private static final String EMAIL = "a@gmail.com";
     private static final String TOKEN = "good-token";
 
@@ -30,38 +32,40 @@ public class AuthServiceTest {
     @Mock private UserService userService;
     @InjectMocks private AuthService authService;
 
-    private void googleAccepts(String token, String email, Boolean emailVerified) throws Exception {
+    private GoogleIdToken.Payload googleAccepts(String token) throws Exception {
         GoogleIdToken.Payload payload = new GoogleIdToken.Payload();
-        payload.setEmail(email);
-        payload.setEmailVerified(emailVerified);
+        payload.setSubject(SUB);
+        payload.setEmail(EMAIL);
+        payload.setEmailVerified(true);
 
         GoogleIdToken idToken = mock(GoogleIdToken.class);
         when(idToken.getPayload()).thenReturn(payload);
         when(verifier.verify(token)).thenReturn(idToken);
+        return payload;
     }
 
     @Test
-    void registerWithValidTokenCallsUserServiceRegister() throws Exception {
-        googleAccepts(TOKEN, EMAIL, true);
-        User user = new User(EMAIL);
-        when(userService.register(EMAIL)).thenReturn(user);
-
-        User result = authService.userRegister(TOKEN);
-
-        assertSame(user, result);
-        verify(userService).register(EMAIL);
-    }
-
-    @Test
-    void loginWithValidTokenCallsUserServiceLogin() throws Exception {
-        googleAccepts(TOKEN, EMAIL, true);
-        User user = new User(EMAIL);
-        when(userService.login(EMAIL)).thenReturn(user);
+    void loginWithValidTokenPassesPayloadToUserService() throws Exception {
+        GoogleIdToken.Payload payload = googleAccepts(TOKEN);
+        User user = new User(SUB, EMAIL);
+        when(userService.login(payload)).thenReturn(user);
 
         User result = authService.userLogin(TOKEN);
 
         assertSame(user, result);
-        verify(userService).login(EMAIL);
+        verify(userService).login(payload);
+    }
+
+    @Test
+    void registerWithValidTokenPassesPayloadToUserService() throws Exception {
+        GoogleIdToken.Payload payload = googleAccepts(TOKEN);
+        User user = new User(SUB, EMAIL);
+        when(userService.register(payload)).thenReturn(user);
+
+        User result = authService.userRegister(TOKEN);
+
+        assertSame(user, result);
+        verify(userService).register(payload);
     }
 
     @Test
@@ -105,19 +109,10 @@ public class AuthServiceTest {
     }
 
     @Test
-    void unverifiedEmailGives401() throws Exception {
-        googleAccepts(TOKEN, EMAIL, false);
-
-        ResponseStatusException e =
-                assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
-
-        assertEquals(HttpStatus.UNAUTHORIZED, e.getStatusCode());
-        verifyNoInteractions(userService);
-    }
-
-    @Test
-    void missingEmailVerifiedFlagGives401() throws Exception {
-        googleAccepts(TOKEN, EMAIL, null);
+    void tokenWithoutPayloadGives401() throws Exception {
+        GoogleIdToken idToken = mock(GoogleIdToken.class);
+        when(idToken.getPayload()).thenReturn(null);
+        when(verifier.verify(TOKEN)).thenReturn(idToken);
 
         ResponseStatusException e =
                 assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
@@ -129,6 +124,17 @@ public class AuthServiceTest {
     @Test
     void googleUnavailableGivesServerError() throws Exception {
         when(verifier.verify(TOKEN)).thenThrow(new IOException("no network"));
+
+        ResponseStatusException e =
+                assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, e.getStatusCode());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void securityErrorGivesServerError() throws Exception {
+        when(verifier.verify(TOKEN)).thenThrow(new GeneralSecurityException("bad keys"));
 
         ResponseStatusException e =
                 assertThrows(ResponseStatusException.class, () -> authService.userLogin(TOKEN));

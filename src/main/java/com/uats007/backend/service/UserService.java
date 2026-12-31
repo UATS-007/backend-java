@@ -1,5 +1,6 @@
 package com.uats007.backend.service;
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.uats007.backend.dto.UpdateSettingsRequest;
 import com.uats007.backend.entity.User;
 import com.uats007.backend.repository.UsersRepo;
@@ -16,41 +17,46 @@ public class UserService {
         this.repo = repo;
     }
 
-    @Transactional(readOnly = true)
-    public User login(String email) {
-        return repo.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "You are not registered. Please sign up."));
+    @Transactional
+    public User login(GoogleIdToken.Payload payload) {
+        User user =
+                repo.findBySub(payload.getSubject())
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "You are not registered. Please sign up."));
+
+        String newEmail = payload.getEmail();
+        if (Boolean.TRUE.equals(payload.getEmailVerified())
+                && newEmail != null
+                && !newEmail.equals(user.getEmail())) {
+            user.setEmail(newEmail);
+        }
+        return user;
     }
 
     @Transactional
-    public User register(String email) {
-        if (repo.findByEmail(email).isPresent()) {
+    public User register(GoogleIdToken.Payload userPayLoad) {
+        if (repo.findBySub(userPayLoad.getSubject()).isPresent()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Already registered. Please log in.");
         }
-        return repo.save(new User(email));
+        if (!Boolean.TRUE.equals(userPayLoad.getEmailVerified())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Email is not verified");
+        }
+        return repo.save(new User(userPayLoad.getSubject(), userPayLoad.getEmail()));
     }
 
     @Transactional(readOnly = true)
-    public User getByEmail(String email) {
-        return repo.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "User not found: " + email));
-    }
-
-    @Transactional(readOnly = true)
-    public User getById(Long id) {
-        return repo.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found: " + id));
+    public User getBySub(String sub) {
+        return repo.findBySub(sub)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
     @Transactional
-    public User updateSettings(String email, UpdateSettingsRequest request) {
-        User user = getByEmail(email);
+    public User updateSettings(String sub, UpdateSettingsRequest request) {
+        User user = getBySub(sub);
 
         if (request.locale() != null) user.setLocale(request.locale());
         if (request.theme() != null) user.setTheme(request.theme());

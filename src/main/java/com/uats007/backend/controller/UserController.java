@@ -22,8 +22,8 @@ public class UserController {
     @ApiResponse(responseCode = "200", description = "User found")
     @ApiResponse(responseCode = "404", description = "User not found")
     @GetMapping("/me")
-    public User me(@RequestParam String email) {
-        return userService.getByEmail(email);
+    public User me(@RequestParam String sub) {
+        return userService.getBySub(sub);
     }
 
     @Operation(
@@ -32,7 +32,7 @@ public class UserController {
     @ApiResponse(responseCode = "200", description = "Settings updated")
     @ApiResponse(responseCode = "404", description = "User not found")
     @PatchMapping("/me")
-    public User update(@RequestParam String email, @RequestBody UpdateSettingsRequest request) {
-        return userService.updateSettings(email, request);
+    public User update(@RequestParam String sub, @RequestBody UpdateSettingsRequest request) {
+        return userService.updateSettings(sub, request);
     }
 }

@@ -19,7 +19,7 @@ public class AuthService {
         this.verifier = verifier;
     }
 
-    public String checkGoogleId(String idToken) {
+    public GoogleIdToken.Payload checkGoogleId(String idToken) {
         try {
             if (idToken == null || idToken.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idToken is required");
@@ -29,12 +29,10 @@ public class AuthService {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Google token");
             }
             GoogleIdToken.Payload payload = token.getPayload();
-            if (payload == null
-                    || payload.getEmailVerified() == null
-                    || !payload.getEmailVerified()) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email not verified");
+            if (payload == null) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unable to create user");
             }
-            return payload.getEmail();
+            return payload;
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Google token");
         } catch (GeneralSecurityException | IOException e) {
@@ -44,12 +42,12 @@ public class AuthService {
     }
 
     public User userLogin(String idToken) {
-        String userEmail = checkGoogleId(idToken);
-        return userService.login(userEmail);
+        GoogleIdToken.Payload userPayLoad = checkGoogleId(idToken);
+        return userService.login(userPayLoad);
     }
 
     public User userRegister(String idToken) {
-        String userEmail = checkGoogleId(idToken);
-        return userService.register(userEmail);
+        GoogleIdToken.Payload userPayLoad = checkGoogleId(idToken);
+        return userService.register(userPayLoad);
     }
 }

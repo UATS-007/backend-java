@@ -1,5 +1,8 @@
 package com.uats007.backend.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import java.time.LocalTime;
 
 public record UpdateSettingsRequest(
@@ -7,5 +10,5 @@ public record UpdateSettingsRequest(
         String theme,
         LocalTime dayStart,
         LocalTime dayEnd,
-        Integer rolloverHour,
-        Integer waterGoal) {}
+        @Min(0) @Max(23) Integer rolloverHour,
+        @Positive Integer waterGoal) {}
